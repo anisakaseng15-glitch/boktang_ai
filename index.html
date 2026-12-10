@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บอกตังค์ AI | ผู้ช่วยจดรายรับ-รายจ่ายอัจฉริยะ</title>
+
+  <!-- โหลด Tailwind CSS และฟอนต์ภาษาไทย Prompt + Sarabun -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700;800&family=Prompt:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --emerald-deep: #064e3b;
+      --emerald-main: #059669;
+      --teal-soft: #ecfdf5;
+    }
+
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background:
+        radial-gradient(circle at 8% 6%, rgba(16, 185, 129, 0.12) 0%, transparent 32%),
+        radial-gradient(circle at 92% 10%, rgba(14, 165, 233, 0.12) 0%, transparent 34%),
+        linear-gradient(180deg, #f0fdf9 0%, #f8fafc 48%, #f1f5f9 100%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, h4, .font-prompt {
+      font-family: 'Kanit', 'Prompt', sans-serif;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: 24px;
+      box-shadow: 0 14px 32px -12px rgba(15, 23, 42, 0.08);
+    }
+
+    /* แอนิเมชันปุ่มไมโครโฟนขณะกำลังฟังเสียง */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      70% { transform: scale(1.04); box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .mic-recording {
+      background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+      color: #ffffff !important;
+      animation: pulseRing 1.4s infinite;
+    }
+
+    /* สไตล์ตารางแบบ Google Sheets */
+    .sheets-table th {
+      background-color: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 600;
+      font-size: 0.78rem;
+      color: #334155;
+      padding: 8px 10px;
+      white-space: nowrap;
+    }
+
+    .sheets-table td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      vertical-align: middle;
+    }
+
+    .sheets-row-num {
+      background-color: #f8fafc;
+      color: #64748b;
+      text-align: center;
+      font-weight: 600;
+      width: 42px;
+      user-select: none;
+    }
+
+    /* สกอร์บาร์ที่สะอาดตา */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+  
+    body { background: #F8FAFC; }
+    .screen-hidden { display: none !important; }
+    #app-shell { max-width: 430px; margin: 0 auto; }
+    @media (min-width: 640px) {
+      body { background: radial-gradient(circle at 20% 0%, #d1fae5 0%, transparent 40%), #F1F5F9; }
+      #app-shell { margin-top: 16px; margin-bottom: 16px; border-radius: 40px; border: 8px solid #1E293B;
+        background: #F8FAFC; box-shadow: 0 30px 60px -20px rgba(15,23,42,.35); overflow: hidden; position: relative; min-height: 820px; }
+    }
+    #tabbar { position: sticky; bottom: 0; z-index: 45; background: rgba(255,255,255,.95); backdrop-filter: blur(12px);
+      border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(4,1fr); padding: 6px 6px 10px; }
+    .tab-btn { display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 0; border-radius:14px;
+      font-family:'Kanit',sans-serif; font-size:11px; color:#64748b; cursor:pointer; transition:.2s; }
+    .tab-btn .ico { font-size:20px; }
+    .tab-btn.active { color:#047857; background:#ecfdf5; font-weight:600; }
+    .tab-btn.scan .ico { background:#10B981; color:#fff; width:40px; height:40px; border-radius:999px; display:flex;
+      align-items:center; justify-content:center; font-size:18px; margin-top:-16px; box-shadow:0 8px 16px -4px rgba(16,185,129,.55); }
+  
+ #statusbar{display:flex;align-items:center;justify-content:space-between;padding:10px 22px 2px;font-family:'Kanit',sans-serif;font-size:13px;font-weight:600;color:#1E293B}
+ #statusbar .notch{width:96px;height:24px;border-radius:999px;background:#0f172a}
+ #statusbar .sb-r{display:flex;gap:5px;align-items:center}
+ #voice-btn{width:52px!important;height:52px!important;border-radius:999px!important;box-shadow:0 8px 14px -5px rgba(244,63,94,.45),inset 0 3px 4px rgba(255,255,255,.7),inset 0 -3px 5px rgba(244,63,94,.18)}
+ #chat-input{min-height:48px;font-size:16px!important} form button[type=submit]{min-height:48px;border-radius:14px}
+ #btn-sync-webhook,#settings-modal button,#slip-preview-modal button,#slip-preview-modal input,#slip-preview-modal select{min-height:44px}
+ .sheets-table td,.sheets-table th{padding:12px 10px!important}
+ #formula-bar-text{padding:6px 0;display:inline-block}
+ #donut-svg{max-width:100%;height:auto;aspect-ratio:1;filter:drop-shadow(0 8px 8px rgba(4,120,87,.25))}
+ #wave{display:none;gap:4px;align-items:center;justify-content:center;height:26px;margin-top:6px}
+ form:has(#voice-btn.mic-recording) #wave{display:flex}
+ #wave i{width:4px;border-radius:4px;background:linear-gradient(#10B981,#047857);animation:wv 0.9s ease-in-out infinite}
+ @keyframes wv{0%,100%{height:5px}50%{height:22px}}
+ #wave i:nth-child(2n){animation-delay:.15s}#wave i:nth-child(3n){animation-delay:.3s}
+ #tab-dash-dot{position:absolute;top:2px;right:26%;width:10px;height:10px;border-radius:99px;background:#EF4444;border:2px solid #fff}
+ .tab-btn{position:relative;min-height:56px}
+</style>
+</head>
+<body class="antialiased selection:bg-emerald-200 selection:text-emerald-950">
+<div id="app-shell">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="gG" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#6ee7b7"/><stop offset=".55" stop-color="#10B981"/><stop offset="1" stop-color="#047857"/></radialGradient><radialGradient id="gY" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#fde68a"/><stop offset=".55" stop-color="#F59E0B"/><stop offset="1" stop-color="#b45309"/></radialGradient><radialGradient id="gB" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#bfdbfe"/><stop offset=".55" stop-color="#60a5fa"/><stop offset="1" stop-color="#2563eb"/></radialGradient><radialGradient id="gP" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#fed7aa"/><stop offset=".55" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></radialGradient><radialGradient id="gW" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f1f5f9"/><stop offset="1" stop-color="#cbd5e1"/></radialGradient><radialGradient id="gN" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#64748b"/><stop offset=".55" stop-color="#334155"/><stop offset="1" stop-color="#0f172a"/></radialGradient><radialGradient id="gR" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#fca5a5"/><stop offset=".55" stop-color="#ef4444"/><stop offset="1" stop-color="#b91c1c"/></radialGradient>
+<filter id="clayShadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="2.2" flood-color="#064e3b" flood-opacity=".35"/></filter>
+<symbol id="i-pig" viewBox="0 0 64 64"><g filter="url(#clayShadow)">
+<ellipse cx="18" cy="17" rx="6" ry="7" fill="url(#gP)"/><ellipse cx="45" cy="16" rx="6" ry="7" fill="url(#gP)"/>
+<ellipse cx="32" cy="36" rx="25" ry="20" fill="url(#gP)"/><ellipse cx="55" cy="40" rx="5" ry="3" fill="url(#gP)" transform="rotate(30 55 40)"/>
+<ellipse cx="22" cy="26" rx="9" ry="5" fill="#fff" opacity=".55" transform="rotate(-25 22 26)"/>
+<ellipse cx="45" cy="42" rx="8" ry="6.5" fill="#fb923c"/><circle cx="42" cy="42" r="1.6" fill="#92400e"/><circle cx="48" cy="42" r="1.6" fill="#92400e"/>
+<circle cx="35" cy="33" r="2.4" fill="#422006"/><rect x="24" y="14" width="14" height="3.5" rx="1.7" fill="#92400e"/>
+<circle cx="31" cy="9" r="7" fill="url(#gY)"/><text x="31" y="12.5" font-size="9" font-weight="700" text-anchor="middle" fill="#fff">฿</text>
+<rect x="18" y="52" width="7" height="8" rx="3" fill="url(#gP)"/><rect x="38" y="52" width="7" height="8" rx="3" fill="url(#gP)"/></g></symbol>
+<symbol id="i-mic" viewBox="0 0 64 64"><g filter="url(#clayShadow)">
+<rect x="22" y="6" width="20" height="34" rx="10" fill="url(#gW)"/><path d="M14 30a18 18 0 0 0 36 0" fill="none" stroke="url(#gN)" stroke-width="5" stroke-linecap="round"/>
+<rect x="29.5" y="48" width="5" height="9" rx="2" fill="url(#gN)"/><rect x="21" y="55" width="22" height="5" rx="2.5" fill="url(#gN)"/>
+<path d="M26 16h12M26 22h12M26 28h12" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/><ellipse cx="29" cy="12" rx="3" ry="4" fill="#fff" opacity=".55"/></g></symbol>
+<symbol id="i-chat" viewBox="0 0 64 64"><g filter="url(#clayShadow)">
+<path d="M26 18h28a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8h-4l-8 8v-8H26a8 8 0 0 1-8-8V26a8 8 0 0 1 8-8z" fill="url(#gB)"/>
+<path d="M8 10h28a8 8 0 0 1 8 8v14a8 8 0 0 1-8 8H24l-9 8v-8H8a8 8 0 0 1-8-8V18a8 8 0 0 1 8-8z" fill="url(#gW)"/>
+<circle cx="14" cy="25" r="2.8" fill="#60a5fa"/><circle cx="22" cy="25" r="2.8" fill="#60a5fa"/><circle cx="30" cy="25" r="2.8" fill="#60a5fa"/></g></symbol>
+<symbol id="i-scan" viewBox="0 0 64 64"><g filter="url(#clayShadow)">
+<rect x="16" y="12" width="32" height="42" rx="5" fill="url(#gW)"/><path d="M22 22h20M22 30h20M22 38h12" stroke="#10B981" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M6 20V10a4 4 0 0 1 4-4h10M44 6h10a4 4 0 0 1 4 4v10M58 44v10a4 4 0 0 1-4 4H44M20 58H10a4 4 0 0 1-4-4V44" fill="none" stroke="url(#gG)" stroke-width="5" stroke-linecap="round"/></g></symbol>
+<symbol id="i-sheet" viewBox="0 0 64 64"><g filter="url(#clayShadow)">
+<path d="M14 6h26l14 14v34a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6z" fill="url(#gG)"/><path d="M40 6l14 14H44a4 4 0 0 1-4-4z" fill="#a7f3d0"/>
+<rect x="16" y="28" width="32" height="22" rx="3" fill="#fff"/><path d="M16 35.5h32M16 43h32M27 28v22M38 28v22" stroke="#10B981" stroke-width="2"/></g></symbol>
+<symbol id="i-chart" viewBox="0 0 64 64"><g filter="url(#clayShadow)">
+<rect x="8" y="36" width="11" height="20" rx="4" fill="url(#gR)"/><rect x="23" y="26" width="11" height="30" rx="4" fill="url(#gY)"/><rect x="38" y="30" width="11" height="26" rx="4" fill="url(#gG)"/>
+<path d="M10 24l16-10 12 6 18-14" fill="none" stroke="url(#gB)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 4h8v8" fill="none" stroke="#2563eb" stroke-width="4.5" stroke-linecap="round"/></g></symbol>
+<symbol id="i-bot" viewBox="0 0 64 64"><g filter="url(#clayShadow)">
+<rect x="29" y="4" width="6" height="10" rx="3" fill="url(#gW)"/><circle cx="32" cy="6" r="4" fill="url(#gG)"/>
+<rect x="8" y="14" width="48" height="40" rx="18" fill="url(#gW)"/><rect x="14" y="22" width="36" height="24" rx="12" fill="url(#gN)"/>
+<circle cx="25" cy="34" r="4" fill="#6ee7b7"/><circle cx="39" cy="34" r="4" fill="#6ee7b7"/><ellipse cx="22" cy="19" rx="6" ry="2.5" fill="#fff" opacity=".55"/>
+<rect x="2" y="28" width="6" height="12" rx="3" fill="url(#gB)"/><rect x="56" y="28" width="6" height="12" rx="3" fill="url(#gB)"/></g></symbol>
+</defs></svg>
+<style>
+ .ic3{display:inline-block;width:1.6em;height:1.6em;vertical-align:middle}
+ .tab-btn .ico{display:flex;align-items:center;justify-content:center} .tab-btn .ico .ic3{width:28px;height:28px;transition:transform .2s}
+ .tab-btn:active .ic3,.tab-btn.active .ic3{transform:translateY(-2px) scale(1.12)}
+ .tab-btn.scan .ico{background:radial-gradient(circle at 35% 28%,#6ee7b7,#10B981 55%,#047857);box-shadow:0 10px 18px -4px rgba(4,120,87,.55),inset 0 -4px 6px rgba(0,0,0,.18),inset 0 3px 5px rgba(255,255,255,.5)}
+ .tab-btn.scan .ic3{width:26px;height:26px;filter:brightness(0) invert(1) drop-shadow(0 2px 1px rgba(0,0,0,.2))}
+ .glass-card{box-shadow:0 18px 28px -14px rgba(4,120,87,.22),0 4px 0 rgba(255,255,255,.9) inset,0 -3px 0 rgba(148,163,184,.14) inset}
+ .clay-badge{display:flex;align-items:center;justify-content:center;border-radius:16px;background:radial-gradient(circle at 30% 25%,#fff,#d1fae5 60%,#a7f3d0);box-shadow:0 8px 14px -6px rgba(4,120,87,.45),inset 0 -3px 5px rgba(4,120,87,.15)}
+ .clay-badge .ic3{width:80%;height:80%}
+</style>
+
+  <!-- แถบแจ้งเตือน Toast -->
+  <div
+    id="toast-box"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 bg-slate-900 text-white font-prompt text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-2xl border border-white/15 max-w-sm"
+  ></div>
+
+  <!-- ========================================================================
+       HEADER: แถบนำทางด้านบน
+       ======================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div id="statusbar" aria-hidden="true"><span id="sb-time">9:41</span><span class="notch"></span><span class="sb-r"><span>📶</span><span>🔋</span></span></div>
+    <div class="px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl clay-badge"><svg class="ic3 "><use href="#i-pig"/></svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-prompt font-extrabold text-base sm:text-lg text-slate-900 leading-none">
+              บอกตังค์ AI
+            </h1>
+            <span id="ai-mode-badge" class="px-2 py-0.5 rounded-full text-[11px] font-prompt font-semibold bg-emerald-100 text-emerald-800">
+              Smart Offline AI
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">ผู้ช่วยจดรายรับ-รายจ่ายภาษาไทย + Google Sheets Sync</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          onclick="openSettingsModal()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-prompt font-semibold text-xs sm:text-sm transition cursor-pointer"
+        >
+          <span>⚙️</span>
+          <span>ตั้งค่า API &amp; Sheets</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN CONTENT: แบ่ง 2 ฝั่งบนจอใหญ่ (ซ้าย: AI Chat & Voice & Slip | ขวา: Dashboard & Google Sheets)
+       ======================================================================== -->
+  <main class="px-3 py-4 space-y-4">
+
+    <!-- แถบแจ้งเตือนงบประมาณเกิน 80% (แสดงอัตโนมัติเมื่อรายจ่ายถึงเกณฑ์) -->
+    <div
+      id="budget-alert-banner" data-screen="dash"
+      class="hidden rounded-2xl p-3.5 sm:px-5 bg-gradient-to-r from-amber-50 via-orange-50 to-rose-50 border border-amber-300 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+    >
+      <div class="flex items-start sm:items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">⚠️</span>
+        <div>
+          <h2 id="budget-alert-title" class="font-prompt font-bold text-sm text-amber-950">
+            แจ้งเตือนงบประมาณ: ใช้จ่ายไปแล้ว 82% ของงบที่ตั้งไว้
+          </h2>
+          <p id="budget-alert-desc" class="text-xs text-amber-800 mt-0.5">
+            แนะนำให้ชะลอรายจ่ายหมวดช้อปปิ้งและเครื่องดื่มเพื่อให้คงเหลือตามเป้าหมาย
+          </p>
+        </div>
+      </div>
+      <button
+        type="button"
+        onclick="openSettingsModal()"
+        class="self-start sm:self-center px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-900 font-prompt font-semibold text-xs hover:bg-amber-100/60 transition cursor-pointer shrink-0"
+      >
+        ปรับวงเงินงบ
+      </button>
+    </div>
+
+    <!-- การ์ดสรุปยอดเงิน 4 ช่องด้านบน -->
+    <section data-screen="dash" class="grid grid-cols-2 gap-3" aria-label="สรุปภาพรวมการเงิน">
+      <div class="glass-card p-4">
+        <div class="flex items-center justify-between text-xs text-slate-500 font-prompt">
+          <span>รายรับรวม</span>
+          <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">+</span>
+        </div>
+        <p id="stat-income" class="font-prompt font-extrabold text-xl sm:text-2xl text-emerald-600 mt-2">฿0</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">อัปเดตเรียลไทม์</p>
+      </div>
+
+      <div class="glass-card p-4">
+        <div class="flex items-center justify-between text-xs text-slate-500 font-prompt">
+          <span>รายจ่ายรวม</span>
+          <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center font-bold">-</span>
+        </div>
+        <p id="stat-expense" class="font-prompt font-extrabold text-xl sm:text-2xl text-rose-600 mt-2">฿0</p>
+        <p id="stat-budget-ratio" class="text-[11px] text-slate-500 mt-0.5">ใช้ไป 0% ของงบ ฿10,000</p>
+      </div>
+
+      <div class="glass-card p-4">
+        <div class="flex items-center justify-between text-xs text-slate-500 font-prompt">
+          <span>ยอดเงินคงเหลือ</span>
+          <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center font-bold">฿</span>
+        </div>
+        <p id="stat-balance" class="font-prompt font-extrabold text-xl sm:text-2xl text-slate-900 mt-2">฿0</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">รายรับหักรายจ่าย</p>
+      </div>
+
+      <div class="glass-card p-4">
+        <div class="flex items-center justify-between text-xs text-slate-500 font-prompt">
+          <span>งบประมาณที่ตั้งไว้</span>
+          <button type="button" onclick="openSettingsModal()" class="text-[11px] text-emerald-700 font-semibold hover:underline cursor-pointer">แก้ไข</button>
+        </div>
+        <p id="stat-budget" class="font-prompt font-extrabold text-xl sm:text-2xl text-slate-800 mt-2">฿10,000</p>
+        <div class="w-full h-2 rounded-full bg-slate-200 mt-2 overflow-hidden">
+          <div id="stat-budget-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- พื้นที่ทำงานหลัก 2 คอลัมน์ -->
+    <div class="space-y-4">
+
+      <!-- ====================================================================
+           คอลัมน์ซ้าย (5 ส่วน): AI Chat + Voice 🎙️ + Slip Scan 📷
+           ==================================================================== -->
+      <section data-screen="chat" class="glass-card flex flex-col h-[calc(100vh-200px)] min-h-[480px] max-h-[640px] overflow-hidden" aria-label="แชทจดบัญชีด้วย AI">
+        <!-- หัวกล่องแชท -->
+        <div class="px-4 py-3.5 border-b border-slate-100 bg-gradient-to-r from-emerald-50/90 to-teal-50/70 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center text-base shadow-xs">
+              <svg class="ic3 "><use href="#i-bot"/></svg>
+            </div>
+            <div>
+              <h2 class="font-prompt font-bold text-sm text-slate-900">คุยกับบอกตังค์ AI</h2>
+              <p class="text-[11px] text-emerald-700">พิมพ์พูดคุย พูดใส่ไมค์ หรือส่งรูปสลิปได้เลย</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="clearChatHistory()"
+            class="text-[11px] font-prompt text-slate-400 hover:text-slate-700 cursor-pointer"
+          >
+            ล้างแชท
+          </button>
+        </div>
+
+        <!-- ประวัติข้อความแชท -->
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/50"></div>
+
+        <!-- ปุ่มคำสั่งด่วนตัวอย่าง -->
+        <div class="px-3 py-2 border-t border-slate-100 bg-white flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button
+            type="button"
+            onclick="fillAndSendSample('ซื้อกาแฟ 60 บาท')"
+            class="shrink-0 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-800 text-[11px] font-prompt text-slate-600 transition cursor-pointer"
+          >
+            ☕ ซื้อกาแฟ 60 บาท
+          </button>
+          <button
+            type="button"
+            onclick="fillAndSendSample('ข้าวมันไก่ 55 กับน้ำ 20')"
+            class="shrink-0 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-800 text-[11px] font-prompt text-slate-600 transition cursor-pointer"
+          >
+            🍛 ข้าวมันไก่ 55 กับน้ำ 20
+          </button>
+          <button
+            type="button"
+            onclick="fillAndSendSample('ได้เงินฟรีแลนซ์ 1,500')"
+            class="shrink-0 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-800 text-[11px] font-prompt text-slate-600 transition cursor-pointer"
+          >
+            💰 ได้เงินฟรีแลนซ์ 1,500
+          </button>
+        </div>
+
+        <!-- ช่องพิมพ์ข้อความ + ปุ่มไมค์ + ปุ่มอัปโหลดสลิป -->
+        <form onsubmit="handleChatSubmit(event)" class="p-3 border-t border-slate-200/80 bg-white">
+          <div class="flex items-center gap-2">
+            <!-- ปุ่มอัปโหลดรูปสลิป / ใบเสร็จ -->
+            <label
+              title="สแกนสลิปหรือใบเสร็จ"
+              class="w-10 h-10 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 flex items-center justify-center text-lg cursor-pointer shrink-0 transition"
+            >
+              <span>📷</span>
+              <input
+                type="file"
+                id="slip-file-input"
+                accept="image/*"
+                class="hidden"
+                onchange="handleSlipUpload(event)"
+              />
+            </label>
+
+            <!-- ปุ่มไมโครโฟน Web Speech API -->
+            <button
+              type="button"
+              id="voice-btn"
+              onclick="toggleVoiceInput()"
+              title="จดด้วยเสียงภาษาไทย"
+              class="w-10 h-10 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 flex items-center justify-center text-lg shrink-0 transition cursor-pointer"
+            >
+              <svg class="ic3"><use href="#i-mic"/></svg>
+            </button>
+
+            <!-- ช่องพิมพ์ข้อความ -->
+            <input
+              type="text"
+              id="chat-input"
+              placeholder="พิมพ์เช่น ข้าวมันไก่ 55 กับน้ำ 20..."
+              autocomplete="off"
+              class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-100 focus:bg-white border border-transparent focus:border-emerald-500 text-sm outline-none transition"
+            />
+
+            <!-- ปุ่มส่ง -->
+            <button
+              type="submit"
+              class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-prompt font-semibold text-sm shadow-xs transition cursor-pointer shrink-0"
+            >
+              ส่ง
+            </button>
+          </div>
+          <div id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <p id="voice-status-hint" class="text-[11px] text-slate-400 mt-1.5 px-1">
+            รองรับแยกหลายรายการในประโยคเดียว หรือกด 📷 เพื่ออัปโหลดรูปสลิปโอนเงิน
+          </p>
+        </form>
+      </section>
+
+      <!-- ====================================================================
+           คอลัมน์ขวา (7 ส่วน): Dashboard กราฟโดนัท + AI Insight + Google Sheets Sync
+           ==================================================================== -->
+      <div class="space-y-4">
+
+        <!-- การ์ดวิเคราะห์พฤติกรรม + กราฟโดนัทแยกหมวดหมู่ -->
+        <section data-screen="dash" class="glass-card p-5" aria-label="กราฟและบทวิเคราะห์โดย AI">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h2 class="font-prompt font-bold text-base text-slate-900">สรุปสัดส่วนรายจ่าย &amp; บทวิเคราะห์ AI</h2>
+              <p class="text-xs text-slate-500">วิเคราะห์หมวดหมู่ที่ใช้จ่ายสูงสุดอัตโนมัติ</p>
+            </div>
+            <span class="self-start sm:self-center px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-prompt font-semibold text-xs">
+              AI Financial Insight
+            </span>
+          </div>
+
+          <div class="grid sm:grid-cols-[200px_1fr] gap-5 items-center mt-4">
+            <!-- กราฟโดนัท SVG แบบไดนามิก -->
+            <div class="relative w-44 h-44 mx-auto flex items-center justify-center">
+              <svg id="donut-svg" viewBox="0 0 120 120" class="w-full h-full -rotate-90"></svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                <span class="text-[11px] text-slate-400 font-prompt">รายจ่ายรวม</span>
+                <span id="donut-center-total" class="font-prompt font-extrabold text-base text-slate-800">฿0</span>
+              </div>
+            </div>
+
+            <!-- คำอธิบายหมวดหมู่ + ข้อความวิเคราะห์ AI -->
+            <div class="space-y-3">
+              <div id="category-legend" class="grid grid-cols-2 gap-2 text-xs"></div>
+
+              <div class="rounded-2xl p-3.5 bg-gradient-to-r from-emerald-50 to-teal-50/70 border border-emerald-200/70">
+                <div class="flex items-start gap-2.5">
+                  <span class="text-lg leading-none mt-0.5">💡</span>
+                  <div>
+                    <h3 class="font-prompt font-bold text-xs text-emerald-950">คำแนะนำจากบอกตังค์ AI</h3>
+                    <p id="ai-insight-text" class="text-xs text-emerald-900/90 mt-1 leading-relaxed">
+                      เริ่มต้นจดรายการแรกของคุณได้เลย ระบบจะช่วยสรุปหมวดหมู่ที่ใช้จ่ายบ่อยให้ทันที
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- การ์ดตาราง Google Sheets แบบเรียลไทม์ -->
+        <section data-screen="sheets" class="glass-card overflow-hidden" aria-label="ตารางข้อมูลรูปแบบ Google Sheets">
+          <!-- แถบเครื่องมือสไตล์ Google Sheets -->
+          <div class="px-4 py-3 bg-[#f8fafc] border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-[#0f9d58] text-white flex items-center justify-center font-bold text-sm shadow-2xs">
+                ⊞
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="font-prompt font-bold text-sm text-slate-900">BokTang_AI_Ledger_2026</h2>
+                  <span id="sheets-sync-status" class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-prompt font-semibold">
+                    ● บันทึกในเครื่องพร้อมส่งออก
+                  </span>
+                </div>
+                <p class="text-[11px] text-slate-500">ตารางข้อมูลเรียลไทม์รูปแบบ Google Sheets</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="syncAllToWebhook()"
+                id="btn-sync-webhook"
+                class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-prompt font-semibold text-xs transition cursor-pointer"
+              >
+                ☁️ ซิงก์เข้า Sheets
+              </button>
+              <button
+                type="button"
+                onclick="exportToCSV()"
+                class="px-3 py-1.5 rounded-xl bg-[#0f9d58] hover:bg-[#0b8043] text-white font-prompt font-semibold text-xs shadow-2xs transition cursor-pointer"
+              >
+                📥 ดาวน์โหลด .CSV
+              </button>
+            </div>
+          </div>
+
+          <!-- แถบ Formula Bar จำลองแบบ Google Sheets -->
+          <div class="px-3 py-1.5 bg-white border-b border-slate-200 flex items-center gap-2 text-xs text-slate-500">
+            <span class="font-mono font-bold text-slate-400 px-1.5 border-r border-slate-200">fx</span>
+            <span id="formula-bar-text" class="truncate font-mono text-[11px] text-slate-600">
+              =SUMIFS(Amount, Type, "รายจ่าย")
+            </span>
+          </div>
+
+          <!-- ตารางรายการ -->
+          <div class="overflow-x-auto max-h-[320px]">
+            <table class="w-full border-collapse sheets-table text-left">
+              <thead class="sticky top-0 z-10">
+                <tr>
+                  <th class="text-center w-10">#</th>
+                  <th>วันที่ / เวลา</th>
+                  <th>รายการ</th>
+                  <th>หมวดหมู่</th>
+                  <th>ประเภท</th>
+                  <th class="text-right">จำนวนเงิน (฿)</th>
+                  <th class="text-center w-14">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="sheets-tbody" class="bg-white"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <nav id="tabbar" aria-label="เมนูหลัก">
+    <button type="button" class="tab-btn active" data-tab="chat" onclick="showScreen('chat')"><span class="ico"><svg class="ic3 "><use href="#i-chat"/></svg></span>แชท</button>
+    <button type="button" class="tab-btn scan" data-tab="scan" onclick="startScan()"><span class="ico"><svg class="ic3 "><use href="#i-scan"/></svg></span>สแกนสลิป</button>
+    <button type="button" class="tab-btn" data-tab="dash" onclick="showScreen('dash')"><i id="tab-dash-dot" class="hidden"></i><span class="ico"><svg class="ic3 "><use href="#i-chart"/></svg></span>แดชบอร์ด</button>
+    <button type="button" class="tab-btn" data-tab="sheets" onclick="showScreen('sheets')"><span class="ico"><svg class="ic3 "><use href="#i-sheet"/></svg></span>Sheets</button>
+  </nav>
+</div>
+<script>
+  function showScreen(name) {
+    document.querySelectorAll('[data-screen]').forEach(function (el) {
+      el.classList.toggle('screen-hidden', el.dataset.screen !== name);
+    });
+    document.querySelectorAll('.tab-btn').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.tab === name);
+    });
+    window.scrollTo({ top: 0 });
+  }
+  function startScan() {
+    showScreen('chat');
+    var f = document.getElementById('slip-file-input');
+    if (f) f.click();
+  }
+  showScreen('chat');
+  (function tick(){var d=new Date();var e=document.getElementById('sb-time');if(e)e.textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');setTimeout(tick,30000);})();
+</script>
+
+  <!-- ========================================================================
+       MODAL: ตั้งค่า Gemini API Key, Google Apps Script Webhook และงบประมาณ
+       ======================================================================== -->
+  <div
+    id="settings-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="settings-modal-title"
+  >
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="settings-modal-title" class="font-prompt font-bold text-lg text-slate-900">
+          ⚙️ ตั้งค่าระบบ บอกตังค์ AI
+        </h3>
+        <button
+          type="button"
+          onclick="closeSettingsModal()"
+          class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-3.5 text-sm">
+        <div>
+          <label for="input-budget" class="block font-prompt font-semibold text-xs text-slate-700 mb-1">
+            งบประมาณรายจ่ายต่อเดือน (บาท) — แจ้งเตือนเมื่อเกิน 80%
+          </label>
+          <input
+            type="number"
+            id="input-budget"
+            min="100"
+            step="100"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 outline-none"
+            placeholder="10000"
+          />
+        </div>
+
+        <div>
+          <label for="input-gemini-key" class="block font-prompt font-semibold text-xs text-slate-700 mb-1">
+            Gemini API Key (ไม่บังคับ — หากเว้นว่างจะใช้ Smart Offline AI ในตัว)
+          </label>
+          <input
+            type="password"
+            id="input-gemini-key"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 outline-none font-mono text-xs"
+            placeholder="AIzaSy..."
+          />
+          <p class="text-[11px] text-slate-500 mt-1">
+            เชื่อมต่อกับโมเดล <code class="bg-slate-100 px-1 rounded">gemini-3-flash-preview</code> สำหรับวิเคราะห์ประโยคซับซ้อนและสแกนสลิปจริง
+          </p>
+        </div>
+
+        <div>
+          <label for="input-webhook-url" class="block font-prompt font-semibold text-xs text-slate-700 mb-1">
+            Google Apps Script Web App URL (สำหรับส่งข้อมูลเข้า Google Sheets จริง)
+          </label>
+          <input
+            type="url"
+            id="input-webhook-url"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 outline-none font-mono text-xs"
+            placeholder="https://script.google.com/macros/s/.../exec"
+          />
+          <p class="text-[11px] text-slate-500 mt-1">
+            เมื่อบันทึกแต่ละรายการ ระบบจะส่ง JSON (วันที่, รายการ, หมวดหมู่, ประเภท, จำนวนเงิน) ไปยังชีตอัตโนมัติ
+          </p>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          onclick="resetDemoData()"
+          class="px-3 py-2 rounded-xl text-xs font-prompt text-rose-600 hover:bg-rose-50 cursor-pointer"
+        >
+          รีเซ็ตข้อมูลตัวอย่าง
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="closeSettingsModal()"
+            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-prompt font-semibold text-xs cursor-pointer"
+          >
+            ยกเลิก
+          </button>
+          <button
+            type="button"
+            onclick="saveSettings()"
+            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-prompt font-semibold text-xs shadow-xs cursor-pointer"
+          >
+            บันทึกการตั้งค่า
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: แสดงผลการสแกนสลิป / ใบเสร็จ
+       ======================================================================== -->
+  <div
+    id="slip-preview-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-prompt font-bold text-base text-slate-900">📷 ผลการสแกนสลิป / ใบเสร็จ</h3>
+        <button type="button" onclick="closeSlipModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 cursor-pointer">✕</button>
+      </div>
+
+      <div class="rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 max-h-48 flex items-center justify-center">
+        <img id="slip-preview-img" alt="ตัวอย่างสลิปที่อัปโหลด" class="max-h-48 object-contain" />
+      </div>
+
+      <div id="slip-scan-status" class="text-xs text-emerald-700 font-prompt font-semibold bg-emerald-50 px-3 py-2 rounded-xl">
+        กำลังวิเคราะห์ข้อมูลจากสลิป...
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 text-xs">
+        <div class="col-span-2">
+          <label class="block font-prompt font-semibold text-slate-600 mb-1">ชื่อรายการ</label>
+          <input type="text" id="slip-item-name" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="block font-prompt font-semibold text-slate-600 mb-1">หมวดหมู่</label>
+          <select id="slip-item-category" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+            <option value="อาหารและเครื่องดื่ม">อาหารและเครื่องดื่ม</option>
+            <option value="เดินทาง">เดินทาง</option>
+            <option value="ช้อปปิ้ง">ช้อปปิ้ง</option>
+            <option value="บิลและสาธารณูปโภค">บิลและสาธารณูปโภค</option>
+            <option value="โอนเงิน / อื่นๆ">โอนเงิน / อื่นๆ</option>
+            <option value="รายรับ / เงินเดือน">รายรับ / เงินเดือน</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-prompt font-semibold text-slate-600 mb-1">จำนวนเงิน (บาท)</label>
+          <input type="number" id="slip-item-amount" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeSlipModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-prompt font-semibold text-xs cursor-pointer">
+          ยกเลิก
+        </button>
+        <button type="button" onclick="confirmSlipTransaction()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-prompt font-semibold text-xs cursor-pointer">
+          ✓ บันทึกลงตาราง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       STATE & CONFIGURATION (เก็บข้อมูลใน localStorage พร้อมตัวอย่างเริ่มต้น)
+       ========================================================================== */
+    const STORAGE_KEY_TX = "boktang_ai_transactions_v1";
+    const STORAGE_KEY_CFG = "boktang_ai_config_v1";
+
+    const CATEGORY_COLORS = {
+      "อาหารและเครื่องดื่ม": "#10b981",
+      "เดินทาง": "#0ea5e9",
+      "ช้อปปิ้ง": "#f59e0b",
+      "บิลและสาธารณูปโภค": "#8b5cf6",
+      "โอนเงิน / อื่นๆ": "#64748b",
+      "รายรับ / เงินเดือน": "#059669"
+    };
+
+    const DEFAULT_TRANSACTIONS = [
+      {
+        id: "tx-1",
+        timestamp: "10/12/2026 08:30",
+        title: "เงินเดือน / รายรับตั้งต้น",
+        category: "รายรับ / เงินเดือน",
+        type: "รายรับ",
+        amount: 15000
+      },
+      {
+        id: "tx-2",
+        timestamp: "10/12/2026 09:15",
+        title: "ซื้อกาแฟอเมริกาโน่เย็น",
+        category: "อาหารและเครื่องดื่ม",
+        type: "รายจ่าย",
+        amount: 60
+      },
+      {
+        id: "tx-3",
+        timestamp: "10/12/2026 12:10",
+        title: "ข้าวมันไก่ต้ม + น้ำสมุนไพร",
+        category: "อาหารและเครื่องดื่ม",
+        type: "รายจ่าย",
+        amount: 75
+      },
+      {
+        id: "tx-4",
+        timestamp: "10/12/2026 14:20",
+        title: "เติมน้ำมันรถมอเตอร์ไซค์",
+        category: "เดินทาง",
+        type: "รายจ่าย",
+        amount: 120
+      }
+    ];
+
+    let config = loadConfig();
+    let transactions = loadTransactions();
+    let chatMessages = [
+      {
+        sender: "ai",
+        text: "สวัสดีครับ! ผมคือ \"บอกตังค์ AI\" พิมพ์บอกรายการรายรับหรือรายจ่ายเป็นภาษาไทยได้เลย เช่น \"ซื้อกาแฟ 60 บาท\" หรือ \"ข้าวมันไก่ 55 กับน้ำ 20\" ผมจะแยกหมวดหมู่และลงตาราง Google Sheets ให้อัตโนมัติครับ"
+      }
+    ];
+
+    let recognition = null;
+    let isRecording = false;
+    let toastTimer = null;
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_CFG);
+        if (raw) {
+          return {
+            budget: 10000,
+            geminiApiKey: "",
+            webhookUrl: "",
+            ...JSON.parse(raw)
+          };
+        }
+      } catch (e) {}
+      return { budget: 10000, geminiApiKey: "", webhookUrl: "" };
+    }
+
+    function saveConfigToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(config));
+      } catch (e) {}
+    }
+
+    function loadTransactions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_TX);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [...DEFAULT_TRANSACTIONS];
+    }
+
+    function saveTransactionsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_TX, JSON.stringify(transactions));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove("opacity-0", "translate-y-3");
+      box.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove("opacity-100", "translate-y-0");
+        box.classList.add("opacity-0", "translate-y-3");
+      }, 2800);
+    }
+
+    function formatCurrency(num) {
+      return "฿" + Number(num || 0).toLocaleString("th-TH", { maximumFractionDigits: 2 });
+    }
+
+    function getCurrentTimestamp() {
+      const now = new Date();
+      const d = String(now.getDate()).padStart(2, "0");
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const y = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      return `${d}/${m}/${y} ${hh}:${mm}`;
+    }
+
+    /* ==========================================================================
+       SMART THAI NLP PARSER (โหมดออฟไลน์ในตัว + รองรับ Gemini API)
+       ========================================================================== */
+    function classifyCategory(text, type) {
+      if (type === "รายรับ") return "รายรับ / เงินเดือน";
+      const t = text.toLowerCase();
+      if (/ข้าว|กาแฟ|ชา|น้ำ|ก๋วยเตี๋ยว|อาหาร|ขนม|หมูกระทะ|ส้มตำ|ไก่|หมู|ปลา|ผลไม้|นม|เบเกอรี่/.test(t)) {
+        return "อาหารและเครื่องดื่ม";
+      }
+      if (/น้ำมัน|รถ|แกร็บ|grab|วิน|แท็กซี่|bts|mrt|ทางด่วน|ตั๋ว|เดินทาง|จอดรถ/.test(t)) {
+        return "เดินทาง";
+      }
+      if (/เสื้อ|กางเกง|รองเท้า|กระเป๋า|ครีม|เครื่องสำอาง|ช้อป|shopee|lazada|ของใช้|ห้าง/.test(t)) {
+        return "ช้อปปิ้ง";
+      }
+      if (/ค่าไฟ|ค่าน้ำ|ค่าเน็ต|โทรศัพท์|อินเทอร์เน็ต|ค่าห้อง|ค่าเช่า|ประกัน|บิล/.test(t)) {
+        return "บิลและสาธารณูปโภค";
+      }
+      return "โอนเงิน / อื่นๆ";
+    }
+
+    function parseThaiSentenceOffline(sentence) {
+      const clean = sentence.trim();
+      const isIncomeSentence = /(ได้เงิน|รายรับ|เงินเดือน|โบนัส|ฟรีแลนซ์|ขายของได้|รับโอน|ถูกหวย|กำไร)/.test(clean);
+
+      // แยกประโยคย่อยกรณีมีหลายรายการ เช่น "ข้าวมันไก่ 55 กับน้ำ 20"
+      const segments = clean
+        .split(/(?:,|และ|กับ|\+|แล้วก็)/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const results = [];
+
+      segments.forEach((seg) => {
+        const numMatch = seg.match(/(\d[\d,]*(?:\.\d+)?)/);
+        if (!numMatch) return;
+
+        const amount = parseFloat(numMatch[1].replace(/,/g, ""));
+        if (isNaN(amount) || amount <= 0) return;
+
+        let title = seg
+          .replace(numMatch[0], "")
+          .replace(/(บาท|บ\.|฿|จ่ายค่า|ซื้อ|ค่า)/g, "")
+          .trim();
+
+        if (!title) {
+          title = isIncomeSentence ? "รายรับทั่วไป" : "รายจ่ายทั่วไป";
+        }
+
+        const segIncome = isIncomeSentence || /(ได้เงิน|รายรับ|เงินเดือน|ฟรีแลนซ์|รับโอน)/.test(seg);
+        const type = segIncome ? "รายรับ" : "รายจ่าย";
+        const category = classifyCategory(title, type);
+
+        results.push({
+          title,
+          category,
+          type,
+          amount
+        });
+      });
+
+      return results;
+    }
+
+    async function parseWithGeminiAPI(userText) {
+      const apiKey = (config.geminiApiKey || "").trim();
+      if (!apiKey) return null;
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const payload = {
+        contents: [
+          {
+            parts: [
+              {
+                text: `แปลงข้อความบันทึกรายรับรายจ่ายภาษาไทยต่อไปนี้เป็น JSON Array ของรายการบัญชี: "${userText}"`
+              }
+            ]
+          }
+        ],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                title: { type: "STRING" },
+                category: {
+                  type: "STRING",
+                  enum: [
+                    "อาหารและเครื่องดื่ม",
+                    "เดินทาง",
+                    "ช้อปปิ้ง",
+                    "บิลและสาธารณูปโภค",
+                    "โอนเงิน / อื่นๆ",
+                    "รายรับ / เงินเดือน"
+                  ]
+                },
+                type: { type: "STRING", enum: ["รายรับ", "รายจ่าย"] },
+                amount: { type: "NUMBER" }
+              },
+              required: ["title", "category", "type", "amount"]
+            }
+          }
+        }
+      };
+
+      const res = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) throw new Error("Gemini API error");
+      const data = await res.json();
+      const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawJson) return null;
+      return JSON.parse(rawJson);
+    }
+
+    /* ==========================================================================
+       CHAT & VOICE HANDLERS
+       ========================================================================== */
+    function fillAndSendSample(text) {
+      const input = document.getElementById("chat-input");
+      if (!input) return;
+      input.value = text;
+      processUserMessage(text);
+      input.value = "";
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("chat-input");
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      processUserMessage(text);
+    }
+
+    async function processUserMessage(text) {
+      chatMessages.push({ sender: "user", text });
+      renderChat();
+
+      let parsedItems = null;
+      if ((config.geminiApiKey || "").trim()) {
+        try {
+          parsedItems = await parseWithGeminiAPI(text);
+        } catch (err) {
+          parsedItems = null;
+        }
+      }
+
+      if (!parsedItems || !Array.isArray(parsedItems) || parsedItems.length === 0) {
+        parsedItems = parseThaiSentenceOffline(text);
+      }
+
+      if (!parsedItems || parsedItems.length === 0) {
+        chatMessages.push({
+          sender: "ai",
+          text: "ขออภัยครับ ผมยังไม่พบตัวเลขจำนวนเงินในข้อความนี้ ลองพิมพ์ระบุยอดเงินด้วยนะครับ เช่น \"ก๋วยเตี๋ยว 50 บาท\" หรือ \"รับเงินโอน 500\""
+        });
+        renderChat();
+        return;
+      }
+
+      const nowStr = getCurrentTimestamp();
+      const addedList = [];
+
+      parsedItems.forEach((item, index) => {
+        const tx = {
+          id: `tx-${Date.now()}-${index}`,
+          timestamp: nowStr,
+          title: item.title,
+          category: item.category,
+          type: item.type,
+          amount: Number(item.amount)
+        };
+        transactions.unshift(tx);
+        addedList.push(tx);
+        sendSingleRowToWebhook(tx);
+      });
+
+      saveTransactionsToStorage();
+      renderAll();
+
+      const summaryLines = addedList
+        .map(
+          (t) =>
+            `• ${t.title} (${t.category}) : ${t.type === "รายรับ" ? "+" : "-"}${formatCurrency(t.amount)}`
+        )
+        .join("\n");
+
+      chatMessages.push({
+        sender: "ai",
+        text: `บันทึกเรียบร้อย ${addedList.length} รายการลงตารางแล้วครับ:\n${summaryLines}`
+      });
+      renderChat();
+    }
+
+    function clearChatHistory() {
+      chatMessages = [
+        {
+          sender: "ai",
+          text: "ล้างประวัติแชทเรียบร้อยแล้วครับ พิมพ์หรือกดไมค์เพื่อจดรายการใหม่ได้เลย!"
+        }
+      ];
+      renderChat();
+    }
+
+    function renderChat() {
+      const container = document.getElementById("chat-messages");
+      if (!container) return;
+
+      container.innerHTML = chatMessages
+        .map((m) => {
+          const isUser = m.sender === "user";
+          const safeText = m.text
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/\n/g, "<br />");
+
+          if (isUser) {
+            return `
+              <div class="flex justify-end">
+                <div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl rounded-br-sm bg-emerald-600 text-white text-xs sm:text-sm shadow-xs leading-relaxed">
+                  ${safeText}
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <div class="flex items-start gap-2">
+              <span class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs shrink-0 mt-0.5"><svg class="ic3"><use href="#i-bot"/></svg></span>
+              <div class="max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-bl-sm bg-white border border-slate-200/80 text-slate-800 text-xs sm:text-sm shadow-2xs leading-relaxed">
+                ${safeText}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    /* ==========================================================================
+       WEB SPEECH API (จดด้วยเสียงภาษาไทย)
+       ========================================================================== */
+    function toggleVoiceInput() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const btn = document.getElementById("voice-btn");
+      const hint = document.getElementById("voice-status-hint");
+
+      if (!SpeechRecognition) {
+        showToast("เบราว์เซอร์นี้ไม่รองรับการรับเสียง กรุณาพิมพ์รายการแทนครับ");
+        return;
+      }
+
+      if (isRecording && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = "th-TH";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        if (btn) btn.classList.add("mic-recording");
+        if (hint) hint.textContent = "🎙️ กำลังฟังเสียงภาษาไทย... พูดรายการเช่น \"ซื้อชานม 45 บาท\"";
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results?.[0]?.[0]?.transcript || "";
+        if (transcript) {
+          showToast(`ได้ยินว่า: "${transcript}"`);
+          processUserMessage(transcript);
+        }
+      };
+
+      recognition.onerror = () => {
+        showToast("ไม่สามารถรับเสียงได้ กรุณาตรวจสอบสิทธิ์ไมโครโฟน");
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        if (btn) btn.classList.remove("mic-recording");
+        if (hint) hint.textContent = "รองรับแยกหลายรายการในประโยคเดียว หรือกด 📷 เพื่ออัปโหลดรูปสลิปโอนเงิน";
+      };
+
+      recognition.start();
+    }
+
+    /* ==========================================================================
+       SLIP & RECEIPT SCANNER (จำลองการสแกนสลิป + เชื่อม Gemini Vision หากใส่ Key)
+       ========================================================================== */
+    function handleSlipUpload(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const dataUrl = reader.result;
+        const imgEl = document.getElementById("slip-preview-img");
+        const statusEl = document.getElementById("slip-scan-status");
+        const nameEl = document.getElementById("slip-item-name");
+        const catEl = document.getElementById("slip-item-category");
+        const amtEl = document.getElementById("slip-item-amount");
+
+        imgEl.src = dataUrl;
+        statusEl.textContent = "🔍 AI กำลังอ่านยอดเงินและร้านค้าจากรูปสลิป...";
+        openSlipModal();
+
+        // สกัดข้อมูลจำลองอัจฉริยะจากชื่อไฟล์หรือใช้ค่ามาตรฐานที่แก้ไขได้ทันที
+        const lowerName = file.name.toLowerCase();
+        let guessedTitle = "สแกนสลิปโอนเงิน / ชำระค่าสินค้า";
+        let guessedCat = "อาหารและเครื่องดื่ม";
+        let guessedAmount = 85;
+
+        if (/coffee|cafe|amazon|starbucks|กาแฟ/.test(lowerName)) {
+          guessedTitle = "สลิปค่าเครื่องดื่ม / คาเฟ่";
+          guessedCat = "อาหารและเครื่องดื่ม";
+          guessedAmount = 65;
+        } else if (/grab|bolt|gas|ptt|น้ำมัน|เดินทาง/.test(lowerName)) {
+          guessedTitle = "สลิปค่าเดินทาง / เติมน้ำมัน";
+          guessedCat = "เดินทาง";
+          guessedAmount = 150;
+        } else if (/bill|electric|water|net|บิล|ค่าไฟ/.test(lowerName)) {
+          guessedTitle = "สลิปชำระบิลค่าบริการ";
+          guessedCat = "บิลและสาธารณูปโภค";
+          guessedAmount = 490;
+        }
+
+        let geminiOk = false, bankName = "";
+        // หากผู้ใช้ตั้งค่า Gemini API Key ไว้ จะลองอ่านรูปจริงด้วย gemini-3-flash-preview
+        if ((config.geminiApiKey || "").trim()) {
+          try {
+            const base64Data = String(dataUrl).split(",")[1];
+            const mimeType = file.type || "image/png";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(config.geminiApiKey.trim())}`;
+            const res = await fetch(apiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [
+                  {
+                    role: "user",
+                    parts: [
+                      { text: "อ่านสลิปโอนเงิน (K PLUS, SCB EASY, Krungthai NEXT) หรือใบเสร็จนี้ แล้วตอบเป็น JSON ระบุ title (ชื่อผู้รับเงิน/ร้านค้า), category (เลือกจาก: อาหารและเครื่องดื่ม, เดินทาง, ช้อปปิ้ง, บิลและสาธารณูปโภค, โอนเงิน / อื่นๆ) และ amount (ตัวเลขยอดเงิน)" },
+                      { inlineData: { mimeType, data: base64Data } }
+                    ]
+                  }
+                ],
+                generationConfig: {
+                  responseMimeType: "application/json",
+                  responseSchema: {
+                    type: "OBJECT",
+                    properties: {
+                      title: { type: "STRING" },
+                      category: { type: "STRING" },
+                      amount: { type: "NUMBER" }
+                    },
+                    required: ["title", "category", "amount"]
+                  }
+                }
+              })
+            });
+            const json = await res.json();
+            const parsed = JSON.parse(json?.candidates?.[0]?.content?.parts?.[0]?.text || "{}");
+            if (parsed.title) guessedTitle = parsed.title;
+            if (parsed.category) guessedCat = parsed.category;
+            if (parsed.amount) guessedAmount = parsed.amount;
+            geminiOk = !!parsed.amount;
+          } catch (e) {}
+        }
+
+        if (!geminiOk) {
+          try {
+            statusEl.textContent = "🔍 OCR ในเครื่องกำลังอ่านสลิป (ครั้งแรกอาจใช้เวลาโหลดโมเดลภาษาไทย)...";
+            const r = await ocrSlipLocal(dataUrl);
+            if (r.amount) guessedAmount = r.amount;
+            if (r.title) guessedTitle = r.title;
+            if (r.category) guessedCat = r.category;
+            bankName = r.bank;
+          } catch (e) {}
+        }
+        setTimeout(() => {
+          nameEl.value = guessedTitle;
+          catEl.value = guessedCat;
+          amtEl.value = guessedAmount;
+          statusEl.textContent = "✅ สแกนสำเร็จ" + (bankName ? ` (สลิป ${bankName})` : "") + "! ตรวจสอบความถูกต้องแล้วกดบันทึกลงตารางได้เลย";
+        }, 450);
+      };
+
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    function loadTesseract() {
+      return new Promise((res, rej) => {
+        if (window.Tesseract) return res(window.Tesseract);
+        const sc = document.createElement("script");
+        sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+        sc.onload = () => res(window.Tesseract);
+        sc.onerror = rej;
+        document.head.appendChild(sc);
+      });
+    }
+    function parseSlipText(raw) {
+      const t = raw.replace(/[ \t]+/g, " ");
+      let bank = "";
+      if (/k\s?plus|กสิกร|kbank/i.test(t)) bank = "K PLUS (กสิกรไทย)";
+      else if (/scb|ไทยพาณิชย์/i.test(t)) bank = "SCB EASY";
+      else if (/krungthai|กรุงไทย/i.test(t)) bank = "Krungthai NEXT";
+      let amount = 0;
+      const m = t.match(/(?:จำนวน(?:เงิน)?|amount|ยอด)[^\d]{0,12}([\d,]+(?:\.\d{1,2})?)/i) || t.match(/([\d,]+\.\d{2})\s*(?:บาท|baht|thb)/i);
+      if (m) amount = parseFloat(m[1].replace(/,/g, ""));
+      if (!amount) {
+        const all = [...t.matchAll(/\d{1,3}(?:,\d{3})*\.\d{2}/g)].map((x) => parseFloat(x[0].replace(/,/g, ""))).filter((n) => n > 0);
+        amount = all[0] || 0;
+      }
+      const rm = t.match(/(?:ไปยัง|ผู้รับ|ถึง|to)\s*[:：]?\s*([^\n\d]{3,40})/i);
+      const receiver = rm ? rm[1].trim() : "";
+      return {
+        bank, amount,
+        title: receiver ? `โอนให้ ${receiver}` : (bank ? `สลิปโอนเงิน ${bank}` : ""),
+        category: classifyCategory(receiver || t, "รายจ่าย")
+      };
+    }
+    async function ocrSlipLocal(dataUrl) {
+      const T = await loadTesseract();
+      const { data } = await T.recognize(dataUrl, "tha+eng");
+      return parseSlipText(data.text || "");
+    }
+
+    function openSlipModal() {
+      const modal = document.getElementById("slip-preview-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeSlipModal() {
+      const modal = document.getElementById("slip-preview-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function confirmSlipTransaction() {
+      const title = document.getElementById("slip-item-name").value.trim() || "รายการจากสลิป";
+      const category = document.getElementById("slip-item-category").value;
+      const amount = parseFloat(document.getElementById("slip-item-amount").value);
+      const type = category === "รายรับ / เงินเดือน" ? "รายรับ" : "รายจ่าย";
+
+      if (isNaN(amount) || amount <= 0) {
+        showToast("กรุณาระบุจำนวนเงินให้ถูกต้อง");
+        return;
+      }
+
+      const tx = {
+        id: `tx-${Date.now()}`,
+        timestamp: getCurrentTimestamp(),
+        title,
+        category,
+        type,
+        amount
+      };
+
+      transactions.unshift(tx);
+      saveTransactionsToStorage();
+      sendSingleRowToWebhook(tx);
+      renderAll();
+      closeSlipModal();
+
+      chatMessages.push({
+        sender: "ai",
+        text: `📷 บันทึกรายการจากสลิปเรียบร้อยครับ:\n• ${title} (${category}) : -${formatCurrency(amount)}`
+      });
+      renderChat();
+      showToast("บันทึกรายการสลิปลงตารางแล้ว");
+    }
+
+    /* ==========================================================================
+       GOOGLE SHEETS SYNC & CSV EXPORT
+       ========================================================================== */
+    function exportToCSV() {
+      const headers = ["ลำดับ", "วันที่และเวลา", "รายการ", "หมวดหมู่", "ประเภท", "จำนวนเงิน (บาท)"];
+      const rows = transactions.map((t, idx) => [
+        idx + 1,
+        `"${t.timestamp}"`,
+        `"${String(t.title).replace(/"/g, '""')}"`,
+        `"${t.category}"`,
+        `"${t.type}"`,
+        t.amount
+      ]);
+
+      // ใส่ UTF-8 BOM (\uFEFF) เพื่อให้เปิดภาษาไทยใน Google Sheets และ Excel ได้ถูกต้อง 100%
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `BokTang_AI_Ledger_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast("ดาวน์โหลดไฟล์ .CSV สำหรับ Google Sheets เรียบร้อยแล้ว 📥");
+    }
+
+    async function sendSingleRowToWebhook(tx) {
+      const url = (config.webhookUrl || "").trim();
+      if (!url) return;
+
+      const statusBadge = document.getElementById("sheets-sync-status");
+      if (statusBadge) statusBadge.textContent = "⏳ กำลังส่งเข้า Google Sheets...";
+
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(tx)
+        });
+        if (statusBadge) statusBadge.textContent = "✅ ซิงก์เข้า Google Sheets แล้ว";
+      } catch (e) {
+        if (statusBadge) statusBadge.textContent = "⚠️ บันทึกในเครื่องแล้ว (รอเชื่อมต่อชีต)";
+      }
+    }
+
+    async function syncAllToWebhook() {
+      const url = (config.webhookUrl || "").trim();
+      if (!url) {
+        showToast("กรุณาใส่ Google Apps Script Webhook URL ในหน้าตั้งค่าก่อนครับ");
+        openSettingsModal();
+        return;
+      }
+      showToast("กำลังซิงก์ข้อมูลทั้งหมดไปยัง Google Sheets...");
+      for (const tx of transactions) {
+        await sendSingleRowToWebhook(tx);
+      }
+      showToast("ซิงก์ข้อมูลเข้า Google Sheets สำเร็จแล้ว ☁️");
+    }
+
+    /* ==========================================================================
+       DASHBOARD RENDERING (ยอดรวม + กราฟโดนัท + AI Insight + Budget Alert)
+       ========================================================================== */
+    function renderAll() {
+      renderDashboardAndDonut();
+      renderSheetsTable();
+      updateModeBadges();
+    }
+
+    function updateModeBadges() {
+      const modeBadge = document.getElementById("ai-mode-badge");
+      if (modeBadge) {
+        const hasKey = Boolean((config.geminiApiKey || "").trim());
+        modeBadge.textContent = hasKey ? "Gemini 3 Flash Connected" : "Smart Offline AI";
+      }
+
+      const syncBadge = document.getElementById("sheets-sync-status");
+      if (syncBadge) {
+        const hasWebhook = Boolean((config.webhookUrl || "").trim());
+        syncBadge.textContent = hasWebhook ? "● เชื่อมต่อ Google Sheets Webhook" : "● บันทึกในเครื่องพร้อมส่งออก";
+      }
+    }
+
+    function renderDashboardAndDonut() {
+      let totalIncome = 0;
+      let totalExpense = 0;
+      const expenseByCategory = {};
+
+      transactions.forEach((t) => {
+        const amt = Number(t.amount) || 0;
+        if (t.type === "รายรับ") {
+          totalIncome += amt;
+        } else {
+          totalExpense += amt;
+          expenseByCategory[t.category] = (expenseByCategory[t.category] || 0) + amt;
+        }
+      });
+
+      const balance = totalIncome - totalExpense;
+      const budget = Number(config.budget) || 10000;
+      const budgetPct = Math.round((totalExpense / budget) * 100);
+      const clampedPct = Math.min(budgetPct, 100);
+
+      document.getElementById("stat-income").textContent = formatCurrency(totalIncome);
+      document.getElementById("stat-expense").textContent = formatCurrency(totalExpense);
+      document.getElementById("stat-balance").textContent = formatCurrency(balance);
+      document.getElementById("stat-budget").textContent = formatCurrency(budget);
+      document.getElementById("stat-budget-ratio").textContent = `ใช้ไป ${budgetPct}% ของงบ ${formatCurrency(budget)}`;
+      document.getElementById("donut-center-total").textContent = formatCurrency(totalExpense);
+
+      const bar = document.getElementById("stat-budget-bar");
+      bar.style.width = `${clampedPct}%`;
+      if (budgetPct >= 80) {
+        bar.className = "h-full rounded-full bg-rose-500 transition-all duration-300";
+      } else if (budgetPct >= 60) {
+        bar.className = "h-full rounded-full bg-amber-500 transition-all duration-300";
+      } else {
+        bar.className = "h-full rounded-full bg-emerald-500 transition-all duration-300";
+      }
+
+      // แจ้งเตือนงบประมาณเมื่อเกิน 80%
+      const alertBanner = document.getElementById("budget-alert-banner");
+      if (budgetPct >= 80) {
+        alertBanner.classList.remove("hidden");
+        const topE = Object.entries(expenseByCategory).sort((a, b) => b[1] - a[1])[0];
+        if (topE) document.getElementById("budget-alert-desc").textContent = `หมวด "${topE[0]}" ใช้สูงสุด ${formatCurrency(topE[1])} แนะนำให้ชะลอรายจ่ายหมวดนี้ เหลืออีก ${formatCurrency(Math.max(budget - totalExpense, 0))}`;
+        document.getElementById("budget-alert-title").textContent =
+          `แจ้งเตือนงบประมาณ: ใช้จ่ายไปแล้ว ${budgetPct}% (${formatCurrency(totalExpense)} / ${formatCurrency(budget)})`;
+      } else {
+        alertBanner.classList.add("hidden");
+      }
+
+      const dot = document.getElementById("tab-dash-dot");
+      if (dot) dot.classList.toggle("hidden", budgetPct < 80);
+      // วาดกราฟโดนัท SVG
+      const svg = document.getElementById("donut-svg");
+      const legend = document.getElementById("category-legend");
+      const entries = Object.entries(expenseByCategory).sort((a, b) => b[1] - a[1]);
+
+      if (entries.length === 0 || totalExpense <= 0) {
+        svg.innerHTML = `<circle cx="60" cy="60" r="44" fill="none" stroke="#e2e8f0" stroke-width="16"></circle>`;
+        legend.innerHTML = `<p class="col-span-2 text-slate-400">ยังไม่มีรายการรายจ่าย</p>`;
+        document.getElementById("ai-insight-text").textContent =
+          "เริ่มต้นจดรายการรายจ่ายแรกของคุณได้เลย ระบบจะช่วยสรุปหมวดหมู่ที่ใช้จ่ายสูงสุดให้ทันที";
+        return;
+      }
+
+      const radius = 44;
+      const circumference = 2 * Math.PI * radius;
+      let offset = 0;
+
+      svg.innerHTML = entries
+        .map(([cat, amt]) => {
+          const pct = amt / totalExpense;
+          const dash = pct * circumference;
+          const color = CATEGORY_COLORS[cat] || "#10b981";
+          const circle = `
+            <circle
+              cx="60"
+              cy="60"
+              r="${radius}"
+              fill="none"
+              stroke="${color}"
+              stroke-width="16"
+              stroke-dasharray="${dash} ${circumference - dash}"
+              stroke-dashoffset="${-offset}"
+            ></circle>
+          `;
+          offset += dash;
+          return circle;
+        })
+        .join("");
+
+      legend.innerHTML = entries
+        .map(([cat, amt]) => {
+          const pct = Math.round((amt / totalExpense) * 100);
+          const color = CATEGORY_COLORS[cat] || "#10b981";
+          return `
+            <div class="flex items-center justify-between gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-100">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${color};"></span>
+                <span class="truncate text-slate-700 font-medium">${cat}</span>
+              </div>
+              <span class="font-prompt font-bold text-slate-900 shrink-0">${pct}%</span>
+            </div>
+          `;
+        })
+        .join("");
+
+      // บทวิเคราะห์พฤติกรรมโดย AI
+      const [topCat, topAmt] = entries[0];
+      const topPct = Math.round((topAmt / totalExpense) * 100);
+      document.getElementById("ai-insight-text").textContent =
+        `หมวดหมู่ที่ใช้จ่ายสูงสุดคือ "${topCat}" คิดเป็น ${topPct}% ของรายจ่ายทั้งหมด (${formatCurrency(topAmt)}) ` +
+        (budgetPct >= 80
+          ? "ขณะนี้ยอดใช้จ่ายใกล้เต็มงบที่ตั้งไว้แล้ว แนะนำให้คุมงบรายวันอย่างใกล้ชิดครับ"
+          : "ภาพรวมการใช้เงินยังอยู่ในเกณฑ์สมดุล ดีเยี่ยมเลยครับ!");
+      {
+        const d = new Date(), dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+        const proj = Math.round((totalExpense / d.getDate()) * dim);
+        document.getElementById("ai-insight-text").textContent +=
+          ` • คาดการณ์สิ้นเดือน ≈ ${formatCurrency(proj)}` + (proj > budget ? ` (เกินงบ ${formatCurrency(proj - budget)})` : " (อยู่ในงบ)");
+      }
+    }
+
+    function renderSheetsTable() {
+      const tbody = document.getElementById("sheets-tbody");
+      if (!tbody) return;
+
+      if (transactions.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="text-center py-8 text-slate-400">
+              ยังไม่มีรายการในตาราง ลองพิมพ์ในช่องแชทด้านซ้ายเพื่อเพิ่มรายการแรกได้เลย
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = transactions
+        .map((t, idx) => {
+          const isIncome = t.type === "รายรับ";
+          const safeTitle = String(t.title)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+          return `
+            <tr class="hover:bg-emerald-50/40 transition">
+              <td class="sheets-row-num">${idx + 1}</td>
+              <td class="text-xs text-slate-500 whitespace-nowrap">${t.timestamp}</td>
+              <td class="font-medium text-slate-800">${safeTitle}</td>
+              <td>
+                <span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs">
+                  ${t.category}
+                </span>
+              </td>
+              <td>
+                <span class="inline-block px-2 py-0.5 rounded-full text-xs font-prompt font-semibold ${
+                  isIncome ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"
+                }">
+                  ${t.type}
+                </span>
+              </td>
+              <td class="text-right font-prompt font-bold whitespace-nowrap ${
+                isIncome ? "text-emerald-600" : "text-rose-600"
+              }">
+                ${isIncome ? "+" : "-"}${formatCurrency(t.amount)}
+              </td>
+              <td class="text-center">
+                <button
+                  type="button"
+                  onclick="deleteTransaction('${t.id}')"
+                  title="ลบรายการนี้"
+                  class="text-slate-400 hover:text-rose-600 text-xs px-2 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer"
+                >
+                  ลบ
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function deleteTransaction(id) {
+      transactions = transactions.filter((t) => t.id !== id);
+      saveTransactionsToStorage();
+      renderAll();
+      showToast("ลบรายการออกจากตารางแล้ว");
+    }
+
+    /* ==========================================================================
+       SETTINGS MODAL HANDLERS
+       ========================================================================== */
+    function openSettingsModal() {
+      document.getElementById("input-budget").value = config.budget || 10000;
+      document.getElementById("input-gemini-key").value = config.geminiApiKey || "";
+      document.getElementById("input-webhook-url").value = config.webhookUrl || "";
+
+      const modal = document.getElementById("settings-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById("settings-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function saveSettings() {
+      const newBudget = parseFloat(document.getElementById("input-budget").value);
+      config.budget = !isNaN(newBudget) && newBudget > 0 ? newBudget : 10000;
+      config.geminiApiKey = document.getElementById("input-gemini-key").value.trim();
+      config.webhookUrl = document.getElementById("input-webhook-url").value.trim();
+
+      saveConfigToStorage();
+      renderAll();
+      closeSettingsModal();
+      showToast("บันทึกการตั้งค่าเรียบร้อยแล้ว ⚙️");
+    }
+
+    function resetDemoData() {
+      transactions = [...DEFAULT_TRANSACTIONS];
+      saveTransactionsToStorage();
+      renderAll();
+      closeSettingsModal();
+      showToast("คืนค่าข้อมูลตัวอย่างเริ่มต้นแล้ว");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderChat();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
